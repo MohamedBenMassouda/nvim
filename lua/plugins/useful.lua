@@ -261,6 +261,19 @@ return {
     "folke/persistence.nvim",
     event = "BufReadPre",
     opts = {},
+    -- tmux-resurrect restarts nvim as `RESURRECT_NVIM=1 nvim` (~/.tmux.conf): reopen this
+    -- folder's session. Cleared so terminals opened inside nvim don't inherit it.
+    init = function()
+      if vim.env.RESURRECT_NVIM then
+        vim.env.RESURRECT_NVIM = nil
+        vim.api.nvim_create_autocmd("VimEnter", {
+          nested = true,
+          callback = function()
+            require("persistence").load()
+          end,
+        })
+      end
+    end,
     keys = {
       {
         "<leader>qs",
