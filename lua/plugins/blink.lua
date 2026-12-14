@@ -35,6 +35,27 @@ return {
               { "label", "label_description", gap = 1 },
               { "kind" },
             },
+            -- icons and colours from mini.icons (lsp kinds; file icons for path
+            -- completions): same set as the rest of the editor, colours follow the theme
+            components = {
+              kind_icon = {
+                text = function(ctx)
+                  return ctx.source_id == "path" and require("mini.icons").get("file", ctx.label) .. ctx.icon_gap
+                    or require("mini.icons").get("lsp", ctx.kind) .. ctx.icon_gap
+                end,
+                highlight = function(ctx)
+                  local _, hl = require("mini.icons").get(ctx.source_id == "path" and "file" or "lsp",
+                    ctx.source_id == "path" and ctx.label or ctx.kind)
+                  return hl
+                end,
+              },
+              kind = {
+                highlight = function(ctx)
+                  local _, hl = require("mini.icons").get("lsp", ctx.kind)
+                  return hl
+                end,
+              },
+            },
           },
         },
       },
@@ -42,44 +63,5 @@ return {
       fuzzy = { implementation = "prefer_rust_with_warning" },
     },
     opts_extend = { "sources.default" },
-    config = function(_, opts)
-      require("blink.cmp").setup(opts)
-
-      local kind_colors = {
-        Method = "#B180D7",
-        Function = "#B180D7",
-        Constructor = "#B180D7", -- purple
-        Field = "#6EA8FF",
-        Property = "#6EA8FF", -- blue
-        Variable = "#8FBCE6",
-        TypeParameter = "#8FBCE6", -- light blue
-        Class = "#F2C55C",
-        Module = "#E5C07B", -- gold
-        Interface = "#5FC9BF",
-        Struct = "#4EC9B0", -- teal
-        Enum = "#DCDCAA",
-        EnumMember = "#B5CEA8", -- yellow/green
-        Constant = "#C586C0", -- magenta
-        Keyword = "#E06C75", -- red
-        Snippet = "#98C379",
-        Operator = "#56B6C2",
-        Text = "#ABB2BF",
-        Color = "#D19A66",
-        File = "#7FB4CA",
-        Reference = "#7FB4CA",
-        Folder = "#7FB4CA",
-        Event = "#D19A66",
-        Unit = "#D19A66",
-        Value = "#D19A66",
-      }
-      local apply = function()
-        for kind, color in pairs(kind_colors) do
-          vim.api.nvim_set_hl(0, "BlinkCmpKind" .. kind, { fg = color })
-        end
-      end
-      apply()
-      -- Reapply after any colorscheme change so the colors stick
-      vim.api.nvim_create_autocmd("ColorScheme", { callback = apply })
-    end,
   },
 }
