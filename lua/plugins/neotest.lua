@@ -6,7 +6,6 @@ return {
   dependencies = {
     "nvim-lua/plenary.nvim",
     "nvim-neotest/nvim-nio",
-    "antoinemadec/FixCursorHold.nvim",
     "nvim-treesitter/nvim-treesitter",
     -- Language adapters
     "GustavEikaas/easy-dotnet.nvim", -- C# / F# / VB (.NET) — maintained adapter (Issafalcon/neotest-dotnet broke on nvim 0.12)

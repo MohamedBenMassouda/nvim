@@ -1,8 +1,8 @@
+-- built into Neovim since 0.12 (replaces jiaoshijie/undotree); open() closes it when already open
 return {
-  "jiaoshijie/undotree",
-  dependencies = "nvim-lua/plenary.nvim",
-  config = true,
-  keys = { -- load the plugin only when using it's keybinding:
-    { "<leader>u", "<cmd>lua require('undotree').toggle()<cr>" },
+  dir = vim.env.VIMRUNTIME .. "/pack/dist/opt/nvim.undotree",
+  name = "nvim.undotree",
+  keys = {
+    { "<leader>u", function() require("undotree").open() end, desc = "Undo tree" },
   },
 }
