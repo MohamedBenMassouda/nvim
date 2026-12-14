@@ -120,27 +120,27 @@ return {
         on_attach = not vim.g.is_mac and workspace_diagnostics or nil,
       })
 
-      -- basedpyright: pyright fork that adds inlay hints. Its own default
-      -- typeCheckingMode is "recommended", which errors on untyped third-party
-      -- code in most real projects, so pin it back to pyright's "standard".
-      vim.lsp.config("basedpyright", {
-        settings = {
-          basedpyright = {
-            analysis = {
-              typeCheckingMode = "standard",
-              autoImportCompletions = true,
-              -- openFilesOnly keeps startup off the whole-repo critical path
-              diagnosticMode = "openFilesOnly",
-              inlayHints = {
-                variableTypes = true,
-                callArgumentNames = true,
-                functionReturnTypes = true,
-                genericTypes = false,
-              },
-            },
-          },
-        },
+      -- Python: ty (Astral, Rust) for types/completion/hover, ruff for lint + format.
+      -- Measured on a Django project: first completion 73 ms vs basedpyright's 1.3 s,
+      -- 150 MB vs 445 MB. ty needs the project's .venv (or $VIRTUAL_ENV) to see packages.
+      vim.lsp.config("ruff", {
+        on_attach = function(client, bufnr)
+          client.server_capabilities.hoverProvider = false -- ty's hover has the types
+          if not vim.g.is_mac then
+            workspace_diagnostics(client, bufnr)
+          end
+        end,
       })
+
+      -- C/C++: clangd from the system (pacman clang). For make projects, `bear -- make`
+      -- writes the compile_commands.json it needs. Indexing capped at 4 low-priority
+      -- threads so a big project doesn't take over the CPU, and no workspace_diagnostics:
+      -- clangd can't pull them, the fallback would open every C file in the repo.
+      vim.lsp.config("clangd", {
+        cmd = { "clangd", "-j=4", "--background-index-priority=low" },
+        on_attach = function() end,
+      })
+      vim.lsp.enable("clangd")
 
       -- SchemaStore: completion/validation for wrangler.jsonc, tsconfig,
       -- package.json, GitHub Actions, docker-compose, ...
@@ -169,7 +169,8 @@ return {
         ensure_installed = {
           "lua_ls",
           "tsc",
-          "basedpyright",
+          "ty",
+          "ruff",
           -- eslint/biome only attach in projects that have their config file
           "eslint",
           "biome",

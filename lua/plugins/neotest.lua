@@ -11,7 +11,7 @@ return {
     "GustavEikaas/easy-dotnet.nvim", -- C# / F# / VB (.NET) — maintained adapter (Issafalcon/neotest-dotnet broke on nvim 0.12)
     -- "nvim-neotest/neotest-jest",       -- JavaScript / TypeScript (Jest)
     "marilari88/neotest-vitest", -- JavaScript / TypeScript (Vitest)
-    -- "nvim-neotest/neotest-python",     -- Python
+    "nvim-neotest/neotest-python", -- Python (pytest / unittest, picks the .venv)
     "fredrikaverpil/neotest-golang", -- Go
     "mrcjkb/rustaceanvim", -- Rust (ships its own adapter)
     -- "nvim-neotest/neotest-plenary",    -- Lua (plenary busted)
@@ -96,9 +96,9 @@ return {
         --   jest_test_discovery = true,
         -- }),
         require("neotest-vitest"),
-        -- require("neotest-python")({
-        --   dap = { justMyCode = false },
-        -- }),
+        require("neotest-python")({
+          dap = { justMyCode = false },
+        }),
         require("neotest-golang"),
         require("rustaceanvim.neotest"),
         -- require("neotest-plenary"),
