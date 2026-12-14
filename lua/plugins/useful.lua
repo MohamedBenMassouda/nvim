@@ -264,6 +264,15 @@ return {
     -- tmux-resurrect restarts nvim as `RESURRECT_NVIM=1 nvim` (~/.tmux.conf): reopen this
     -- folder's session. Cleared so terminals opened inside nvim don't inherit it.
     init = function()
+      -- also save on every write, not only on quit: a tmux kill at shutdown can skip the quit save
+      vim.api.nvim_create_autocmd("BufWritePost", {
+        callback = function()
+          local ok, p = pcall(require, "persistence")
+          if ok and p.active() then
+            p.save()
+          end
+        end,
+      })
       if vim.env.RESURRECT_NVIM then
         vim.env.RESURRECT_NVIM = nil
         vim.api.nvim_create_autocmd("VimEnter", {
