@@ -35,17 +35,11 @@ return {
               { "label", "label_description", gap = 1 },
               { "kind" },
             },
-            -- icons and colours from mini.icons (lsp kinds; file icons for path
-            -- completions): same set as the rest of the editor, colours follow the theme
+            -- blink's own icons; colours from mini.icons so they follow the theme
             components = {
               kind_icon = {
-                text = function(ctx)
-                  return ctx.source_id == "path" and require("mini.icons").get("file", ctx.label) .. ctx.icon_gap
-                    or require("mini.icons").get("lsp", ctx.kind) .. ctx.icon_gap
-                end,
                 highlight = function(ctx)
-                  local _, hl = require("mini.icons").get(ctx.source_id == "path" and "file" or "lsp",
-                    ctx.source_id == "path" and ctx.label or ctx.kind)
+                  local _, hl = require("mini.icons").get("lsp", ctx.kind)
                   return hl
                 end,
               },
